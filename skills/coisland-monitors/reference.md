@@ -1,8 +1,9 @@
 # CoIsland watch file reference
 
-Every monitor kind of the 11 connectors, with a complete watch file for each. The keys, values, limits
-and messages come from the app's own parser and monitors (CoIsland 0.3). Read the section for the
-connector you need; the common rules come first.
+Every monitor kind of the first 11 connectors in depth, with a complete watch file for each, then a
+working file for every kind of every provider CoIsland 0.7 has ([Every kind, by provider](#every-kind-by-provider-coisland-07)).
+The keys, values, limits and messages come from the app's own parser and monitors. Read the section for
+the connector you need; the common rules come first.
 
 - [Header keys](#header-keys)
 - [Schedules](#schedules-every-active-at-once-paused)
@@ -1117,4 +1118,1695 @@ Triggered SQL alerts, `triggered-sql-alerts.sql`:
 -- title: {ALERT} {STATE}
 
 state:triggered,error
+```
+
+## Every kind, by provider (CoIsland 0.7)
+
+One working watch file per kind, as CoIsland's own monitor chooser writes it. The provider id is the
+`kind`'s first word and the connector the file runs on (`-- connector:` when there are several).
+Kinds of `shell.*` are left out on purpose: an agent never writes them.
+
+### Snowflake (`snowflake`)
+
+**`snowflake.custom-sql`**: Impossible ages. WHERE age < 0 OR age > 120.
+
+```sql
+-- name: Impossible ages
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM users
+WHERE age < 0 OR age > 120
+```
+
+**`snowflake.validation`**: Large orders. order_amount is greater than 1000.
+
+```sql
+-- name: Large orders
+-- kind: snowflake.validation
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM orders
+WHERE order_amount > 1000
+```
+
+### GitHub (`github`)
+
+**`github.review-requests`**: Pull requests waiting for my review. user-review-requested:@me is:open -is:draft.
+
+```sql
+-- name: Pull requests waiting for my review
+-- kind: github.review-requests
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+user-review-requested:@me is:open -is:draft
+```
+
+**`github.issues`**: My open pull requests. is:pr is:open author:@me.
+
+```sql
+-- name: My open pull requests
+-- kind: github.issues
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+is:pr is:open author:@me
+```
+
+**`github.workflow-runs`**: Failed deploys on main. repo:acme/api branch:main workflow:deploy.yml.
+
+```sql
+-- name: Failed deploys on main
+-- kind: github.workflow-runs
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+repo:acme/api branch:main workflow:deploy.yml
+```
+
+**`github.releases`**: Swift NIO releases. repo:apple/swift-nio -is:prerelease.
+
+```sql
+-- name: Swift NIO releases
+-- kind: github.releases
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+repo:apple/swift-nio -is:prerelease
+```
+
+**`github.security-alerts`**: Critical and high alerts. org:acme severity:critical,high.
+
+```sql
+-- name: Critical and high alerts
+-- kind: github.security-alerts
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+org:acme severity:critical,high
+```
+
+### Jira (`jira`)
+
+**`jira.issues`**: High-priority bugs. project = OPS AND issuetype = Bug AND priority in (Highest, High) AND statusCategory != Done.
+
+```sql
+-- name: High-priority bugs
+-- kind: jira.issues
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project = OPS AND issuetype = Bug AND priority in (Highest, High) AND statusCategory != Done
+```
+
+**`jira.status`**: Moved to Done. project = OPS AND status CHANGED TO Done AFTER -1d.
+
+```sql
+-- name: Moved to Done
+-- kind: jira.status
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project = OPS AND status CHANGED TO Done AFTER -1d
+```
+
+**`jira.comments`**: Comments on what I watch. watcher = currentUser() AND updated >= -2d.
+
+```sql
+-- name: Comments on what I watch
+-- kind: jira.comments
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+watcher = currentUser() AND updated >= -2d
+```
+
+**`jira.sla`**: Breached resolution time. project = HELP AND "Time to resolution" = breached().
+
+```sql
+-- name: Breached resolution time
+-- kind: jira.sla
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project = HELP AND "Time to resolution" = breached()
+```
+
+**`jira.sprint`**: Added to the active sprint. project = APP AND sprint in openSprints().
+
+```sql
+-- name: Added to the active sprint
+-- kind: jira.sprint
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project = APP AND sprint in openSprints()
+```
+
+### Vercel (`vercel`)
+
+**`vercel.deployments`**: Failed production deploys. target:production.
+
+```sql
+-- name: Failed production deploys
+-- kind: vercel.deployments
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+target:production
+```
+
+**`vercel.stuck`**: Builds stuck for 20 minutes. for:20m.
+
+```sql
+-- name: Builds stuck for 20 minutes
+-- kind: vercel.stuck
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+for:20m
+```
+
+**`vercel.domains`**: Misconfigured domains. project:web.
+
+```sql
+-- name: Misconfigured domains
+-- kind: vercel.domains
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project:web
+```
+
+### Linear (`linear`)
+
+**`linear.issues`**: Linear issues assigned to me. Open issues assigned to you.
+
+```sql
+-- name: Linear issues assigned to me
+-- kind: linear.issues
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+{"assignee":{"isMe":{"eq":true}},"state":{"type":{"nin":["completed","canceled"]}}}
+```
+
+**`linear.status`**: My issues move. Each new state of an issue assigned to you.
+
+```sql
+-- name: My issues move
+-- kind: linear.status
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+{"assignee":{"isMe":{"eq":true}}}
+```
+
+**`linear.triage`**: Triage for my team. New issues in a team's Triage; pick the team.
+
+```sql
+-- name: Triage for my team
+-- kind: linear.triage
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+{}
+```
+
+**`linear.sla`**: SLA breaches. Breached SLAs in a team; pick the team.
+
+```sql
+-- name: SLA breaches
+-- kind: linear.sla
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+{"slaStatus":{"in":["Breached"]}}
+```
+
+**`linear.inbox`**: Mentions and replies. category:mentions,commentsAndReplies.
+
+```sql
+-- name: Mentions and replies
+-- kind: linear.inbox
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+category:mentions,commentsAndReplies
+```
+
+**`linear.project-updates`**: Projects at risk. health:atRisk,offTrack.
+
+```sql
+-- name: Projects at risk
+-- kind: linear.project-updates
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+health:atRisk,offTrack
+```
+
+### Sentry (`sentry`)
+
+**`sentry.issues`**: New errors today. is:unresolved level:error firstSeen:-24h.
+
+```sql
+-- name: New errors today
+-- kind: sentry.issues
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+is:unresolved level:error firstSeen:-24h
+```
+
+**`sentry.regressions`**: Regressions in production. environment:production is:regressed is:escalating.
+
+```sql
+-- name: Regressions in production
+-- kind: sentry.regressions
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+environment:production is:regressed is:escalating
+```
+
+**`sentry.assigned`**: Sentry issues assigned to me. assigned:me is:unresolved.
+
+```sql
+-- name: Sentry issues assigned to me
+-- kind: sentry.assigned
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+assigned:me is:unresolved
+```
+
+**`sentry.outages`**: Cron and uptime outages. is:unresolved issue.type:[monitor_check_in_failure,uptime_domain_failure].
+
+```sql
+-- name: Cron and uptime outages
+-- kind: sentry.outages
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+is:unresolved issue.type:[monitor_check_in_failure,uptime_domain_failure]
+```
+
+**`sentry.releases`**: Releases of checkout. project:checkout.
+
+```sql
+-- name: Releases of checkout
+-- kind: sentry.releases
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project:checkout
+```
+
+### PagerDuty (`pagerduty`)
+
+**`pagerduty.assigned`**: PagerDuty incidents assigned to me. status:triggered,acknowledged.
+
+```sql
+-- name: PagerDuty incidents assigned to me
+-- kind: pagerduty.assigned
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+status:triggered,acknowledged
+```
+
+**`pagerduty.incidents`**: High urgency on my teams. team:mine urgency:high.
+
+```sql
+-- name: High urgency on my teams
+-- kind: pagerduty.incidents
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+team:mine urgency:high
+```
+
+**`pagerduty.status`**: Team incident timeline. team:mine.
+
+```sql
+-- name: Team incident timeline
+-- kind: pagerduty.status
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+team:mine
+```
+
+**`pagerduty.stale-acks`**: Acked for 30 minutes. older:30m team:mine.
+
+```sql
+-- name: Acked for 30 minutes
+-- kind: pagerduty.stale-acks
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+older:30m team:mine
+```
+
+**`pagerduty.oncall-now`**: I am on call. user:me.
+
+```sql
+-- name: I am on call
+-- kind: pagerduty.oncall-now
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+user:me
+```
+
+**`pagerduty.oncall-next`**: Shift in the next hour. within:1h.
+
+```sql
+-- name: Shift in the next hour
+-- kind: pagerduty.oncall-next
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+within:1h
+```
+
+### Gmail (`gmail`)
+
+**`gmail.unread`**: Inbox. in:inbox is:unread.
+
+```sql
+-- name: Inbox
+-- kind: gmail.unread
+-- every: 2m
+-- alert: new-rows
+-- sound: Glass
+
+in:inbox is:unread
+```
+
+**`gmail.search`**: Drive comments. from:comments-noreply@docs.google.com is:unread.
+
+```sql
+-- name: Drive comments
+-- kind: gmail.search
+-- every: 2m
+-- alert: new-rows
+-- sound: Glass
+
+from:comments-noreply@docs.google.com is:unread
+```
+
+**`gmail.count`**: Inbox pile-up. in:inbox is:unread.
+
+```sql
+-- name: Inbox pile-up
+-- kind: gmail.count
+-- every: 2m
+-- alert: count > 20
+-- sound: Glass
+
+in:inbox is:unread
+```
+
+### Confluence (`confluence`)
+
+**`confluence.search`**: New pages in a space. type = page AND space = ENG AND created >= now("-7d").
+
+```sql
+-- name: New pages in a space
+-- kind: confluence.search
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+type = page AND space = ENG AND created >= now("-7d")
+```
+
+**`confluence.mentions`**: Confluence mentions of me. Every space, the last 7 days.
+
+```sql
+-- name: Confluence mentions of me
+-- kind: confluence.mentions
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+within:7d
+```
+
+**`confluence.updates`**: Pages I watch. watcher = currentUser().
+
+```sql
+-- name: Pages I watch
+-- kind: confluence.updates
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+watcher = currentUser()
+```
+
+**`confluence.comments`**: On pages I created. type = page AND creator = currentUser() AND lastmodified >= now("-30d").
+
+```sql
+-- name: On pages I created
+-- kind: confluence.comments
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+type = page AND creator = currentUser() AND lastmodified >= now("-30d")
+```
+
+**`confluence.tasks`**: My open tasks. Assigned to me and not done.
+
+```sql
+-- name: My open tasks
+-- kind: confluence.tasks
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+status:open
+```
+
+### Calendar (`calendar`)
+
+**`calendar.meetings`**: Meetings, 5 min warning. lead:5m horizon:12h -allday -declined -free.
+
+```sql
+-- name: Meetings, 5 min warning
+-- kind: calendar.meetings
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+lead:5m horizon:12h -allday -declined -free
+```
+
+**`calendar.changes`**: Invitations and changes this week. horizon:7d -declined.
+
+```sql
+-- name: Invitations and changes this week
+-- kind: calendar.changes
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+horizon:7d -declined
+```
+
+### Databricks (`databricks`)
+
+**`databricks.custom-sql`**: Null emails. WHERE email IS NULL.
+
+```sql
+-- name: Null emails
+-- kind: databricks.custom-sql
+-- every: 30m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM main.default.users
+WHERE email IS NULL
+```
+
+**`databricks.validation`**: Negative amounts. amount is less than 0.
+
+```sql
+-- name: Negative amounts
+-- kind: databricks.validation
+-- every: 30m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM main.sales.orders
+WHERE amount < 0
+```
+
+**`databricks.job-runs`**: Any failed job, last 24h. Every job you can view.
+
+```sql
+-- name: Any failed job, last 24h
+-- kind: databricks.job-runs
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:24h
+```
+
+**`databricks.pipeline-updates`**: Failed pipeline updates. Every pipeline you can view.
+
+```sql
+-- name: Failed pipeline updates
+-- kind: databricks.pipeline-updates
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+status:failed
+```
+
+**`databricks.sql-alerts`**: Any triggered alert. Every SQL alert you can view.
+
+```sql
+-- name: Any triggered alert
+-- kind: databricks.sql-alerts
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+state:triggered
+```
+
+### Stripe (`stripe`)
+
+**`stripe.failed-payments`**: Failed payments, last 24h. Declined cards and failed renewals.
+
+```sql
+-- name: Failed payments, last 24h
+-- kind: stripe.failed-payments
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:24h
+```
+
+**`stripe.disputes`**: New disputes. Opened in the last 3 days.
+
+```sql
+-- name: New disputes
+-- kind: stripe.disputes
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:3d
+```
+
+**`stripe.subscriptions`**: Cancellations. Canceled now or at the period's end.
+
+```sql
+-- name: Cancellations
+-- kind: stripe.subscriptions
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+change:canceled
+```
+
+**`stripe.payouts`**: Failed payouts. Created in the last 7 days.
+
+```sql
+-- name: Failed payouts
+-- kind: stripe.payouts
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+lookback:7d
+```
+
+**`stripe.balance`**: Balance under $500. below:500 currency:usd.
+
+```sql
+-- name: Balance under $500
+-- kind: stripe.balance
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+below:500 currency:usd
+```
+
+### GitLab (`gitlab`)
+
+**`gitlab.review-requests`**: Reviews waiting on me. Every project, drafts left out.
+
+```sql
+-- name: Reviews waiting on me
+-- kind: gitlab.review-requests
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+scope:reviews -is:draft
+```
+
+**`gitlab.merge-requests`**: My merge requests merged. scope:authored state:merged.
+
+```sql
+-- name: My merge requests merged
+-- kind: gitlab.merge-requests
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+scope:authored state:merged
+```
+
+**`gitlab.issues`**: Bugs assigned to me. scope:assigned label:bug.
+
+```sql
+-- name: Bugs assigned to me
+-- kind: gitlab.issues
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+scope:assigned label:bug
+```
+
+**`gitlab.pipelines`**: Failed pipelines on main. project:acme/api ref:main.
+
+```sql
+-- name: Failed pipelines on main
+-- kind: gitlab.pipelines
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project:acme/api ref:main
+```
+
+**`gitlab.releases`**: GitLab Runner releases. project:gitlab-org/gitlab-runner.
+
+```sql
+-- name: GitLab Runner releases
+-- kind: gitlab.releases
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+project:gitlab-org/gitlab-runner
+```
+
+**`gitlab.todos`**: Reviews and mentions. state:pending action:review_requested,mentioned,directly_addressed.
+
+```sql
+-- name: Reviews and mentions
+-- kind: gitlab.todos
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+state:pending action:review_requested,mentioned,directly_addressed
+```
+
+### Asana (`asana`)
+
+**`asana.assigned`**: Assigned to me. Each task newly assigned to you.
+
+```sql
+-- name: Assigned to me
+-- kind: asana.assigned
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+assignee:me
+```
+
+**`asana.due`**: Due today or overdue. assignee:me within:0d.
+
+```sql
+-- name: Due today or overdue
+-- kind: asana.due
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+assignee:me within:0d
+```
+
+**`asana.project`**: New tasks in a project. Pick the project.
+
+```sql
+-- name: New tasks in a project
+-- kind: asana.project
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+```
+
+**`asana.comments`**: Comments on my tasks. By others, the last 24 hours.
+
+```sql
+-- name: Comments on my tasks
+-- kind: asana.comments
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+assignee:me
+```
+
+### ClickUp (`clickup`)
+
+**`clickup.assigned`**: Assigned to me. Each open task assigned to you.
+
+```sql
+-- name: Assigned to me
+-- kind: clickup.assigned
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+assignee:me
+```
+
+**`clickup.due`**: Due today or overdue. assignee:me within:0d.
+
+```sql
+-- name: Due today or overdue
+-- kind: clickup.due
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+assignee:me within:0d
+```
+
+**`clickup.list`**: New tasks in a list. Pick the list.
+
+```sql
+-- name: New tasks in a list
+-- kind: clickup.list
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+```
+
+### Todoist (`todoist`)
+
+**`todoist.due`**: Today and overdue. within:0d.
+
+```sql
+-- name: Today and overdue
+-- kind: todoist.due
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+within:0d
+```
+
+**`todoist.filter`**: Todoist tasks assigned to me. assigned to: me.
+
+```sql
+-- name: Todoist tasks assigned to me
+-- kind: todoist.filter
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+assigned to: me
+```
+
+**`todoist.project`**: New tasks in a shared project. Pick the project.
+
+```sql
+-- name: New tasks in a shared project
+-- kind: todoist.project
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+```
+
+### Cloudflare (`cloudflare`)
+
+**`cloudflare.pages`**: Failed Pages deployments. Pick the account and the projects.
+
+```sql
+-- name: Failed Pages deployments
+-- kind: cloudflare.pages
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+account:0123456789abcdef0123456789abcdef project:web
+```
+
+**`cloudflare.workers`**: Worker exceptions. Any error in 15 minutes, every Worker.
+
+```sql
+-- name: Worker exceptions
+-- kind: cloudflare.workers
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+account:0123456789abcdef0123456789abcdef
+```
+
+**`cloudflare.zones`**: Zone problems. Every zone the token reads.
+
+```sql
+-- name: Zone problems
+-- kind: cloudflare.zones
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+account:all
+```
+
+### Render (`render`)
+
+**`render.deploys`**: Failed deploys. Pick the services.
+
+```sql
+-- name: Failed deploys
+-- kind: render.deploys
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+service:srv-abc123
+```
+
+**`render.suspended`**: Suspended services. Every workspace.
+
+```sql
+-- name: Suspended services
+-- kind: render.suspended
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+workspace:all
+```
+
+### dbt Cloud (`dbtcloud`)
+
+**`dbtcloud.runs`**: Any failed run, last 24h. Every job you can see.
+
+```sql
+-- name: Any failed run, last 24h
+-- kind: dbtcloud.runs
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:24h
+```
+
+**`dbtcloud.long-runs`**: Runs over an hour. Running or ended.
+
+```sql
+-- name: Runs over an hour
+-- kind: dbtcloud.long-runs
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+over:1h
+```
+
+**`dbtcloud.freshness`**: Stale sources. Each job's latest freshness check.
+
+```sql
+-- name: Stale sources
+-- kind: dbtcloud.freshness
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+status:error,runtime-error
+```
+
+### PostHog (`posthog`)
+
+**`posthog.hogql`**: Event spike in the last hour. Events counted over 1,000 in an hour.
+
+```sql
+-- name: Event spike in the last hour
+-- kind: posthog.hogql
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT event, count() AS n
+FROM events
+WHERE timestamp > now() - INTERVAL 1 HOUR
+GROUP BY event
+HAVING n > 1000
+```
+
+**`posthog.insight`**: Insight above a number. Pick the insight and the number.
+
+```sql
+-- name: Insight above a number
+-- kind: posthog.insight
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+insight:AaVQ8Ijw above:1000
+```
+
+**`posthog.exceptions`**: New exceptions today. lookback:24h.
+
+```sql
+-- name: New exceptions today
+-- kind: posthog.exceptions
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:24h
+```
+
+### Supabase (`supabase`)
+
+**`supabase.health`**: Project down or paused. The project and its services.
+
+```sql
+-- name: Project down or paused
+-- kind: supabase.health
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+services:db,auth,rest,realtime,storage
+```
+
+**`supabase.advisors`**: Security problems. type:security.
+
+```sql
+-- name: Security problems
+-- kind: supabase.advisors
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+type:security
+```
+
+**`supabase.sql`**: New sign-ups. Users created in the last day.
+
+```sql
+-- name: New sign-ups
+-- kind: supabase.sql
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT id, email, created_at
+FROM auth.users
+WHERE created_at > now() - interval '1 day'
+```
+
+### Datadog (`datadog`)
+
+**`datadog.monitors`**: Monitors in alert. Every monitor in Alert.
+
+```sql
+-- name: Monitors in alert
+-- kind: datadog.monitors
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+state:alert
+```
+
+**`datadog.incidents`**: SEV-1 and SEV-2 incidents. severity:sev-1,sev-2 state:active,stable.
+
+```sql
+-- name: SEV-1 and SEV-2 incidents
+-- kind: datadog.incidents
+-- every: 2m
+-- alert: new-rows
+-- sound: Glass
+
+severity:sev-1,sev-2 state:active,stable
+```
+
+**`datadog.metric`**: CPU over 90%. Each host over 90, over 5 minutes.
+
+```sql
+-- name: CPU over 90%
+-- kind: datadog.metric
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+avg(last_5m):avg:system.cpu.user{env:prod} by {host} > 90
+```
+
+### New Relic (`newrelic`)
+
+**`newrelic.nrql`**: Errors by app. Apps with errors in the last 10 minutes; alert on the row count.
+
+```sql
+-- name: Errors by app
+-- kind: newrelic.nrql
+-- every: 5m
+-- alert: count > 0
+-- sound: Glass
+
+SELECT count(*) FROM TransactionError FACET appName SINCE 10 minutes ago
+```
+
+**`newrelic.issues`**: Critical and high issues. priority:critical,high state:activated.
+
+```sql
+-- name: Critical and high issues
+-- kind: newrelic.issues
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+priority:critical,high state:activated
+```
+
+### Notion (`notion`)
+
+**`notion.rows`**: My open tasks. Rows assigned to you, not done; pick the database.
+
+```sql
+-- name: My open tasks
+-- kind: notion.rows
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+source:1f2e3d4c5b6a47988796a5b4c3d2e1f0 person:Assignee
+{"property":"Status","status":{"does_not_equal":"Done"}}
+```
+
+**`notion.edited`**: Edited by others today. The last 24 hours; pick the database.
+
+```sql
+-- name: Edited by others today
+-- kind: notion.edited
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+source:1f2e3d4c5b6a47988796a5b4c3d2e1f0 by:others
+```
+
+**`notion.comments`**: New comments on a page. Not yours; pick the page.
+
+```sql
+-- name: New comments on a page
+-- kind: notion.comments
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+page:1f2e3d4c5b6a47988796a5b4c3d2e1f0 by:others
+```
+
+### Shortcut (`shortcut`)
+
+**`shortcut.stories`**: My open stories. owner:me !is:done !is:archived.
+
+```sql
+-- name: My open stories
+-- kind: shortcut.stories
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+owner:me !is:done !is:archived
+```
+
+**`shortcut.state`**: Ready for review. Stories moving into a state; pick the state.
+
+```sql
+-- name: Ready for review
+-- kind: shortcut.state
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+state:500000011
+```
+
+**`shortcut.iteration`**: Iteration ends in 2 days. within:2d.
+
+```sql
+-- name: Iteration ends in 2 days
+-- kind: shortcut.iteration
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+within:2d
+```
+
+### Airtable (`airtable`)
+
+**`airtable.records`**: Blocked records. {Status} = 'Blocked'; pick the base and table.
+
+```sql
+-- name: Blocked records
+-- kind: airtable.records
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+base:appXXXXXXXXXXXXXX table:tblXXXXXXXXXXXXXX
+{Status} = 'Blocked'
+```
+
+**`airtable.changed`**: Edited in the last hour. Pick the base and table.
+
+```sql
+-- name: Edited in the last hour
+-- kind: airtable.changed
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+base:appXXXXXXXXXXXXXX table:tblXXXXXXXXXXXXXX within:1h
+```
+
+### Langfuse (`langfuse`)
+
+**`langfuse.errors`**: LLM errors in production. Each observation logged as ERROR.
+
+```sql
+-- name: LLM errors in production
+-- kind: langfuse.errors
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:1h environment:production
+```
+
+**`langfuse.cost`**: Spend over $50 today. The project's cost since midnight.
+
+```sql
+-- name: Spend over $50 today
+-- kind: langfuse.cost
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+window:today above:50
+```
+
+**`langfuse.latency`**: p95 over 10 seconds. Generations of the last hour.
+
+```sql
+-- name: p95 over 10 seconds
+-- kind: langfuse.latency
+-- every: 1h
+-- alert: new-rows
+-- sound: Glass
+
+window:1h above:10
+```
+
+**`langfuse.scores`**: Low eval scores. Name your evaluator's score.
+
+```sql
+-- name: Low eval scores
+-- kind: langfuse.scores
+-- every: 10m
+-- alert: new-rows
+-- sound: Glass
+
+score:helpfulness below:0.5 source:eval
+```
+
+**`langfuse.feedback`**: Thumbs down. A user-feedback score of 0.
+
+```sql
+-- name: Thumbs down
+-- kind: langfuse.feedback
+-- every: 10m
+-- alert: new-rows
+-- sound: Glass
+
+score:user-feedback value:0
+```
+
+### HTTP / JSON (`http`)
+
+**`http.value`**: Health endpoint changes. Any change of $.status.
+
+```sql
+-- name: Health endpoint changes
+-- kind: http.value
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+url:https://api.example.com/health path:$.status
+```
+
+**`http.items`**: New GitHub issues (public API). Each new element of the list, by number.
+
+```sql
+-- name: New GitHub issues (public API)
+-- kind: http.items
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+url:https://api.github.com/repos/swiftlang/swift/issues items:$ key:number title:title
+```
+
+**`http.page`**: Site down. Any status other than 2xx.
+
+```sql
+-- name: Site down
+-- kind: http.page
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+url:https://example.com
+```
+
+### Docker (`docker`)
+
+**`docker.down`**: Containers down. Every container on this Mac.
+
+```sql
+-- name: Containers down
+-- kind: docker.down
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+name:*
+```
+
+**`docker.usage`**: Containers over 2 GB. memory:2GB.
+
+```sql
+-- name: Containers over 2 GB
+-- kind: docker.usage
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+memory:2GB
+```
+
+### RSS / Atom (`rss`)
+
+**`rss.entries`**: GitHub releases of a repository. Atom: github.com/<owner>/<repo>/releases.atom.
+
+```sql
+-- name: GitHub releases of a repository
+-- kind: rss.entries
+-- every: 30m
+-- alert: new-rows
+-- sound: Glass
+
+feed:https://github.com/swiftlang/swift/releases.atom
+```
+
+### Status pages (`statuspage`)
+
+**`statuspage.incidents`**: GitHub incidents. page:github.
+
+```sql
+-- name: GitHub incidents
+-- kind: statuspage.incidents
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+page:github
+```
+
+**`statuspage.components`**: Cloudflare components down. page:cloudflare -maintenance.
+
+```sql
+-- name: Cloudflare components down
+-- kind: statuspage.components
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+page:cloudflare -maintenance
+```
+
+**`statuspage.status`**: Anthropic not operational. page:anthropic.
+
+```sql
+-- name: Anthropic not operational
+-- kind: statuspage.status
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+page:anthropic
+```
+
+### Dock badges (`dockbadges`)
+
+**`dockbadges.new`**: New in Slack or Teams. app:com.tinyspeck.slackmacgap app:com.microsoft.teams2.
+
+```sql
+-- name: New in Slack or Teams
+-- kind: dockbadges.new
+-- every: 30s
+-- alert: new-rows
+-- sound: Glass
+
+app:com.tinyspeck.slackmacgap app:com.microsoft.teams2
+```
+
+**`dockbadges.threshold`**: Messages piling up. app:com.apple.MobileSMS above:5.
+
+```sql
+-- name: Messages piling up
+-- kind: dockbadges.threshold
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+app:com.apple.MobileSMS above:5
+```
+
+### Reminders (`reminders`)
+
+**`reminders.due`**: Due in 15 minutes. lead:15m horizon:1d list:all.
+
+```sql
+-- name: Due in 15 minutes
+-- kind: reminders.due
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+lead:15m horizon:1d list:all
+```
+
+**`reminders.new`**: Added to my lists. Pick a shared list to hear when someone adds to it.
+
+```sql
+-- name: Added to my lists
+-- kind: reminders.new
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+list:all
+```
+
+### Apple Mail (`applemail`)
+
+**`applemail.unread`**: Unread in my inboxes. mailbox:inbox.
+
+```sql
+-- name: Unread in my inboxes
+-- kind: applemail.unread
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+mailbox:inbox
+```
+
+**`applemail.senders`**: Mail from my VIPs. Type the addresses or @domains that matter.
+
+```sql
+-- name: Mail from my VIPs
+-- kind: applemail.senders
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+from:ana@acme.com mailbox:inbox
+```
+
+### PostgreSQL (`postgres`)
+
+**`postgres.custom-sql`**: Postgres queries over 5 minutes. pg_stat_activity, longer than 5 minutes.
+
+```sql
+-- name: Postgres queries over 5 minutes
+-- kind: postgres.custom-sql
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT pid, usename, query_start, query
+FROM pg_stat_activity
+WHERE state <> 'idle' AND backend_type = 'client backend'
+  AND now() - query_start > interval '5 minutes'
+```
+
+**`postgres.validation`**: Negative amounts. amount is less than 0.
+
+```sql
+-- name: Negative amounts
+-- kind: postgres.validation
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM public.orders
+WHERE amount < 0
+```
+
+### MySQL (`mysql`)
+
+**`mysql.custom-sql`**: MySQL queries over 5 minutes. information_schema.processlist, longer than 5 minutes.
+
+```sql
+-- name: MySQL queries over 5 minutes
+-- kind: mysql.custom-sql
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT id, user, db, info
+FROM information_schema.processlist
+WHERE command NOT IN ('Sleep', 'Daemon', 'Binlog Dump', 'Binlog Dump GTID')
+  AND user NOT IN ('event_scheduler', 'system user') AND time > 300
+```
+
+**`mysql.validation`**: Negative amounts. amount is less than 0.
+
+```sql
+-- name: Negative amounts
+-- kind: mysql.validation
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM shop.orders
+WHERE amount < 0
+```
+
+### ClickHouse (`clickhouse`)
+
+**`clickhouse.custom-sql`**: Events with no user. WHERE user_id = 0, in the last hour.
+
+```sql
+-- name: Events with no user
+-- kind: clickhouse.custom-sql
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT event_id, event_time, event_type
+FROM events
+WHERE user_id = 0 AND event_time > now() - INTERVAL 1 HOUR
+```
+
+**`clickhouse.validation`**: Negative amounts. amount is less than 0.
+
+```sql
+-- name: Negative amounts
+-- kind: clickhouse.validation
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+SELECT *
+FROM shop.orders
+WHERE amount < 0
+```
+
+**`clickhouse.failed-queries`**: Queries failing. lookback:1h.
+
+```sql
+-- name: Queries failing
+-- kind: clickhouse.failed-queries
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+lookback:1h
+```
+
+**`clickhouse.long-queries`**: ClickHouse queries over 5 minutes. over:5m.
+
+```sql
+-- name: ClickHouse queries over 5 minutes
+-- kind: clickhouse.long-queries
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+over:5m
+```
+
+**`clickhouse.stuck-mutations`**: Mutations stuck for 30 minutes. over:30m.
+
+```sql
+-- name: Mutations stuck for 30 minutes
+-- kind: clickhouse.stuck-mutations
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+over:30m
+```
+
+**`clickhouse.too-many-parts`**: Over 300 parts in a partition. over:300.
+
+```sql
+-- name: Over 300 parts in a partition
+-- kind: clickhouse.too-many-parts
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+over:300
+```
+
+**`clickhouse.replication-lag`**: Replicas 5 minutes behind. over:5m.
+
+```sql
+-- name: Replicas 5 minutes behind
+-- kind: clickhouse.replication-lag
+-- every: 5m
+-- alert: new-rows
+-- sound: Glass
+
+over:5m
+```
+
+**`clickhouse.disk-space`**: Disks under 15% free. below:15%.
+
+```sql
+-- name: Disks under 15% free
+-- kind: clickhouse.disk-space
+-- every: 15m
+-- alert: new-rows
+-- sound: Glass
+
+below:15%
+```
+
+### Local dev (`localdev`)
+
+**`localdev.conflicts`**: Port conflicts. Two programs on one port, any port.
+
+```sql
+-- name: Port conflicts
+-- kind: localdev.conflicts
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+port:any
+```
+
+**`localdev.ports`**: A new dev server. A program starts listening on 3000 to 9999.
+
+```sql
+-- name: A new dev server
+-- kind: localdev.ports
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+port:3000-9999
+```
+
+**`localdev.down`**: Local server down. Port 3000 stops taking connections.
+
+```sql
+-- name: Local server down
+-- kind: localdev.down
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+port:3000
+```
+
+**`localdev.heavy`**: Processes over 4 GB. Memory as Activity Monitor counts it.
+
+```sql
+-- name: Processes over 4 GB
+-- kind: localdev.heavy
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+memory:4GB
+```
+
+### Agent Guard (`guard`)
+
+**`guard.config`**: Agent setup changes. A new or changed MCP server, hook, plugin or extension.
+
+```sql
+-- name: Agent setup changes
+-- kind: guard.config
+-- every: 1m
+-- alert: new-rows
+-- sound: Glass
+
+agent:any type:any
 ```

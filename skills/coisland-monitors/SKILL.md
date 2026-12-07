@@ -1,9 +1,9 @@
 ---
 name: coisland-monitors
-description: Create, list, check, edit, pause and delete CoIsland monitors, the .sql watch files that alert in the Mac's notch. Use when the owner asks to watch, monitor or get alerted about something in Snowflake, GitHub, Jira, Vercel, Linear, Sentry, PagerDuty, Gmail, Confluence, Calendar or Databricks, for example "watch my failed GitHub Actions runs", "alert me when a Snowflake table gets bad rows", "add a CoIsland monitor for Jira SLAs", "notify me when a PagerDuty incident is assigned to me", "list my CoIsland monitors", "pause the big orders monitor" or "why does my CoIsland monitor fail its check".
+description: Create, list, check, edit, pause and delete CoIsland monitors, the .sql watch files that alert in the Mac's notch. Use when the owner asks to watch, monitor or get alerted about something in GitHub, GitLab, Vercel, Cloudflare, Render, Sentry, PagerDuty, Datadog, New Relic, PostHog, Langfuse, Stripe, Snowflake, Databricks, dbt Cloud, Postgres, MySQL, ClickHouse, Supabase, Jira, Linear, Asana, ClickUp, Shortcut, Todoist, Notion, Airtable, Confluence, Gmail, Calendar, Apple Mail, Reminders, Docker, status pages, RSS feeds, a web page or JSON endpoint, or this Mac itself, for example "watch my failed GitHub Actions runs", "alert me when a Snowflake table gets bad rows", "add a CoIsland monitor for Jira SLAs", "notify me when a PagerDuty incident is assigned to me", "list my CoIsland monitors", "pause the big orders monitor" or "why does my CoIsland monitor fail its check".
 license: MIT
 metadata:
-  coisland-version: "0.3.0"
+  coisland-version: "0.7.0"
 ---
 
 # CoIsland monitors
@@ -37,7 +37,10 @@ that never answers.
   Otherwise they are in `~/.coisland/watches/`. Only visible `.sql` files at the top of that folder
   count; a file anywhere else is never checked.
 - Every kind, key, filter and limit, with a complete example per kind: [reference.md](reference.md).
-  Read the section of the connector you need before writing a file.
+  Read the section of the connector you need before writing a file; its last part lists every kind of
+  every provider with a working file.
+- Never write a monitor of kind `shell.*` (it runs a command on the Mac): the owner makes those in
+  CoIsland's editor.
 
 ## Rules
 
@@ -65,15 +68,20 @@ provider's default), never a secret.
 A monitor names its connector with `-- connector: <name>`; without that line it runs on the default
 connector of its provider.
 
-- **The provider has no connector:** open the app's form for it, then stop and ask the owner to add
-  it there and tell you when it is done:
+- **The provider has no connector:** never write a monitor for it yet. Open the app's form for it,
+  then stop and ask the owner to add it there and tell you when it is done:
 
   ```
   open "coisland://connectors/add?provider=github"
   ```
 
-  Provider ids: `snowflake`, `github`, `jira`, `vercel`, `linear`, `sentry`, `pagerduty`, `gmail`,
-  `confluence`, `calendar`, `databricks`. Then run `--connectors --json` again.
+  Provider ids: `github`, `gitlab`, `vercel`, `cloudflare`, `render`, `sentry`, `pagerduty`,
+  `datadog`, `newrelic`, `posthog`, `langfuse`, `stripe`, `snowflake`, `databricks`, `dbtcloud`,
+  `postgres`, `mysql`, `clickhouse`, `supabase`, `jira`, `linear`, `asana`, `clickup`, `shortcut`,
+  `todoist`, `notion`, `airtable`, `confluence`, `gmail`, `calendar`, `applemail`, `reminders`,
+  `dockbadges`, `docker`, `statuspage`, `rss`, `http`, `localdev`. Then run `--connectors --json`
+  again, and on 0.7.0 or later `--connectors test <name> --json`: write the monitor only once the
+  connector signs in.
 - **Several connectors of that provider:** ask which one, unless the request names it.
 - **Exit code 64, or an unknown option:** the installed CoIsland is older than this skill. Ask the
   owner to update it (Settings › About).
@@ -135,6 +143,19 @@ A new or edited file is also checked by the running app within a second. Running
 `/Applications/CoIsland.app/Contents/MacOS/CoIsland --check` with no path.
 
 ## List, edit, pause, delete
+
+On 0.7.0 or later (the `coisland-app` skill has every command):
+
+```
+/Applications/CoIsland.app/Contents/MacOS/CoIsland --monitors --json
+/Applications/CoIsland.app/Contents/MacOS/CoIsland --monitor failed-deploys.sql check --json
+/Applications/CoIsland.app/Contents/MacOS/CoIsland --monitor failed-deploys.sql pause --json
+/Applications/CoIsland.app/Contents/MacOS/CoIsland --monitor failed-deploys.sql resume --json
+/Applications/CoIsland.app/Contents/MacOS/CoIsland --monitor failed-deploys.sql delete --confirm --json
+```
+
+`check` here makes the running app check it now (its result can alert); `delete` moves the file to the
+Trash, after the owner's yes. On older versions, do it by hand as below.
 
 - **List:** list the watches folder and read each file's header (`name`, `kind`, `connector`,
   `every`, `paused`). Summarise by connector. To know which ones work, run `--check` with no path,
