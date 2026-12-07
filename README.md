@@ -8,13 +8,17 @@ here.
 
 ## Use CoIsland from your AI
 
-Three skills, in the open `SKILL.md` format, let the AI you already use set CoIsland up and triage what
-it raises:
+Five skills, in the open `SKILL.md` format, let the AI you already use set CoIsland up, run it and
+triage what it raises:
 
 - **`coisland-monitors`** creates, checks, edits, pauses and deletes monitors: the plain `.sql` watch
   files in `~/.coisland/watches`, for every connector CoIsland has.
 - **`coisland-alerts`** reads your open alerts, summarises them by monitor, and acknowledges,
   resolves, reopens or notes them.
+- **`coisland-app`** runs the whole app from its command line: agent sessions (start, open, write to,
+  stop, archive), monitors (check now, pause, delete), alerts, connector tests, Agent Guard, pages.
+- **`coisland-onboarding`** guides a new owner: what CoIsland does, a read-only look at their tools,
+  then a working connector before the monitors that use it, one theme at a time.
 - **`coisland-support`** reads CoIsland's diagnostic report, explains what it says, and files a
   bug here with it, only after you have read the issue and said yes.
 
