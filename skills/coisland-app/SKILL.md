@@ -60,6 +60,9 @@ CoIsland --session <session id> archive --confirm --json
 - `new` starts a session of `claude`, `codex`, `cortex`, `cursor` (Grok Build) or `vibe` on the
   prompt, in the project folder given (an absolute path), or in CoIsland's own folder without one. It
   opens on the Agents page and answers its `session` id.
+- A session started from the command line **always asks before every change**, never in its CLI's
+  auto mode, whatever CoIsland's default is: the owner approves each edit and command on the island
+  or in the Inbox. Tell them so when you start one. A prompt cannot start with `-`.
 - `send` writes the words to a running session, as if typed. When it waits on a question or is not
   running, the command says so: `open` it so the owner answers.
 - `stop` ends the session's process; `archive` puts it away (it stays readable with `--all`).
