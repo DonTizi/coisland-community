@@ -13,6 +13,16 @@ with two or three connectors working and a handful of monitors that would have c
 last week. Read the `coisland-app` and `coisland-monitors` skills too: they hold the exact commands
 and file format.
 
+## Before the first turn: the version
+
+```sh
+defaults read /Applications/CoIsland.app/Contents/Info CFBundleShortVersionString
+```
+
+What follows needs **0.7.0 or later**. On an older version, do not go on with this skill: say that this
+guided setup comes with CoIsland 0.7, and offer to set monitors up with the `coisland-monitors` skill, which
+works from 0.3.0.
+
 ## How you talk
 
 - Short turns: five or six lines at most, plain words, no headings, no tables.

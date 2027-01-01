@@ -18,7 +18,8 @@ triage what it raises:
 - **`coisland-app`** runs the whole app from its command line: agent sessions (start, open, write to,
   stop, archive), monitors (check now, pause, delete), alerts, connector tests, Agent Guard, pages.
 - **`coisland-onboarding`** guides a new owner: what CoIsland does, a read-only look at their tools,
-  then a working connector before the monitors that use it, one theme at a time.
+  then a working connector before the monitors that use it, one theme at a time. This one and
+  `coisland-app` need CoIsland 0.7.0 or later.
 - **`coisland-support`** reads CoIsland's diagnostic report, explains what it says, and files a
   bug here with it, only after you have read the issue and said yes.
 

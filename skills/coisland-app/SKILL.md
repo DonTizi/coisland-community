@@ -35,10 +35,13 @@ CoIsland (menu bar icon › Check for Updates) and stop.
    archiving a session. Name what you will remove, wait for the yes, then run it.
 3. **Never handle a secret.** Connectors and their tokens are added by the owner in CoIsland's own
    form (`open "coisland://connectors/add?provider=<id>"`). No command prints a secret.
-4. **What only the window does needs the app running**: sessions, pages, a connector's test, a
+4. **What only the app does needs it running**: sessions, pages, a connector's test, a
    delete, a check now, Agent Guard's check. When the command says CoIsland is not running, ask the
    owner to open it, then run the command again.
-5. **Exit codes:** 0 done · 1 failed, nothing changed (report the message) · 2 the app took the request
+5. **A session CoIsland keeps from the owner's keys cannot order the window** (Ilo's threads, an agent
+   a monitor started, a session `--session new` started): sessions, pages and deletes are refused with
+   "The session this runs in cannot…". Do not try another way: tell the owner what to do.
+6. **Exit codes:** 0 done · 1 failed, nothing changed (report the message) · 2 the app took the request
    but did not confirm in time: read the state again before you retry · 64 the command was wrong or
    CoIsland is too old.
 
