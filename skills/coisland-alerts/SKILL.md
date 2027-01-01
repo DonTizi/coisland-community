@@ -3,7 +3,7 @@ name: coisland-alerts
 description: Read, summarise and triage CoIsland alerts, the things CoIsland's monitors raised in the Mac's notch, and acknowledge, resolve, reopen or add a note to them. Use when the owner asks "what fired overnight", "summarise my open CoIsland alerts", "what's new in the notch", "resolve the alert about X, it's noise", "acknowledge the PagerDuty alert", "note on that alert that the runner was flaky" or "look into the failed deploy alert".
 license: MIT
 metadata:
-  coisland-version: "0.3.0"
+  coisland-version: "0.7.0"
 ---
 
 # CoIsland alerts
@@ -48,7 +48,9 @@ that never answers.
 /Applications/CoIsland.app/Contents/MacOS/CoIsland --alerts --open --json
 ```
 
-`--open` keeps the alerts still open (new or acknowledged); without it, resolved ones come too. It
+`--open` keeps the alerts still open (new or acknowledged); without it, resolved ones come too. On
+0.7.0 or later, narrow it with filters that combine: `status=new|acknowledged|resolved`,
+`monitor=<file or name>`, `since=30m|24h|7d` (for "what fired overnight": `--alerts since=12h --json`). It
 prints `{"alerts": [...]}`, newest first, each with:
 
 - `id`; `status`: `new`, `acknowledged` or `resolved`; `raised`: when it fired (ISO 8601, UTC);

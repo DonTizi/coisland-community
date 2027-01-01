@@ -15,7 +15,7 @@
 set -eu
 
 REPO_TARBALL="${COISLAND_SKILLS_URL:-https://github.com/DonTizi/coisland-community/archive/refs/heads/main.tar.gz}"
-SKILLS="coisland-monitors coisland-alerts"
+SKILLS="coisland-monitors coisland-alerts coisland-app coisland-onboarding"
 
 DRY_RUN=0
 UNINSTALL=0
